@@ -9,8 +9,8 @@ gui.ResetOnSpawn = false
 gui.Parent = pg
 
 local main = Instance.new("Frame")
-main.Size = UDim2.new(0, 420, 0, 260)
-main.Position = UDim2.new(0.5, -210, 0.5, -130)
+main.Size = UDim2.new(0, 460, 0, 300)
+main.Position = UDim2.new(0.5, -230, 0.5, -150)
 main.BackgroundColor3 = Color3.fromRGB(24, 26, 32)
 main.BorderSizePixel = 0
 main.Parent = gui
@@ -27,7 +27,7 @@ local ttl = Instance.new("TextLabel")
 ttl.Size = UDim2.new(0.7, 0, 1, 0)
 ttl.Position = UDim2.new(0.03, 0, 0, 0)
 ttl.BackgroundTransparency = 1
-ttl.Text = "My Script v1.0"
+ttl.Text = "My Script v1.1"
 ttl.Font = Enum.Font.GothamMedium
 ttl.TextSize = 13
 ttl.TextColor3 = Color3.fromRGB(230, 235, 245)
@@ -76,13 +76,13 @@ game:GetService("UserInputService").InputChanged:Connect(function(i)
     end
 end)
 
-local tabs = {"Movement", "Farm", "Config"}
+local tabs = {"Movement", "Farm", "Combat", "Config"}
 local btns, pages, active = {}, {}, nil
 
 for i, n in ipairs(tabs) do
     local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1, -10, 0, 30)
-    b.Position = UDim2.new(0, 5, 0, 6 + (i - 1) * 34)
+    b.Size = UDim2.new(1, -10, 0, 28)
+    b.Position = UDim2.new(0, 5, 0, 6 + (i - 1) * 32)
     b.BackgroundColor3 = Color3.fromRGB(36, 39, 48)
     b.Text = "  " .. n
     b.Font = Enum.Font.GothamMedium
@@ -157,7 +157,7 @@ end
 
 local function button(parent, y, text, cb)
     local b = Instance.new("TextButton")
-    b.Size = UDim2.new(1, -8, 0, 34)
+    b.Size = UDim2.new(1, -8, 0, 32)
     b.Position = UDim2.new(0, 4, 0, y)
     b.BackgroundColor3 = Color3.fromRGB(42, 46, 56)
     b.Text = text
@@ -169,42 +169,38 @@ local function button(parent, y, text, cb)
     b.MouseButton1Click:Connect(cb)
 end
 
+-- Movement
 local mov = pages["Movement"]
-local orig = 16
-toggle(mov, 4, "Speed Boost", function(on)
-    local h = plr.Character and plr.Character:FindFirstChild("Humanoid")
-    if not h then return end
-    if on then orig = h.WalkSpeed; h.WalkSpeed = 60 else h.WalkSpeed = orig end
-end)
-button(mov, 44, "Teleport (0,50,0)", function()
-    local c = plr.Character
-    if c and c:FindFirstChild("HumanoidRootPart") then c.HumanoidRootPart.CFrame = CFrame.new(0, 50, 0) end
-end)
-button(mov, 82, "Print Position", function()
+toggle(mov, 4, "Speed Boost", function(on) _G.MyLogic.speed(on) end)
+button(mov, 44, "Teleport (0,50,0)", function() _G.MyLogic.tp(0, 50, 0) end)
+button(mov, 80, "Print Position", function()
     local c = plr.Character
     if c and c:FindFirstChild("HumanoidRootPart") then print("Pos:", c.HumanoidRootPart.Position) end
 end)
 
+-- Farm
 local frm = pages["Farm"]
-toggle(frm, 4, "Convert", function(on)
-    if on then
-        local E = game:GetService("ReplicatedStorage"):FindFirstChild("Events")
-        if E and E:FindFirstChild("ToyEvent") then E.ToyEvent:FireServer("Instant Converter"); print("Convert fired")
-        else print("ToyEvent not found") end
-    end
-end)
+toggle(frm, 4, "Auto Collect", function(on) _G.MyLogic.autoCollect(on) end)
+toggle(frm, 44, "Convert", function(on) if on then _G.MyLogic.convert() end end)
+toggle(frm, 84, "Auto Planters", function(on) if on then _G.MyLogic.autoPlanters() end end)
 
+-- Combat
+local cmb = pages["Combat"]
+toggle(cmb, 4, "Auto Boss", function(on) _G.MyLogic.autoBoss(on) end)
+toggle(cmb, 44, "Auto Quest", function(on) if on then _G.MyLogic.autoQuest() end end)
+
+-- Config
 local cfg = pages["Config"]
-local st = Instance.new("TextLabel")
-st.Size = UDim2.new(1, -8, 0, 24)
-st.Position = UDim2.new(0, 4, 0, 4)
-st.BackgroundTransparency = 1
-st.Text = "My Script v1.0"
-st.Font = Enum.Font.Gotham
-st.TextSize = 11
-st.TextColor3 = Color3.fromRGB(160, 170, 185)
-st.TextXAlignment = Enum.TextXAlignment.Left
-st.Parent = cfg
+local info = Instance.new("TextLabel")
+info.Size = UDim2.new(1, -8, 0, 60)
+info.Position = UDim2.new(0, 4, 0, 4)
+info.BackgroundTransparency = 1
+info.Text = "Speed: " .. tostring(_G.MyConfig.speed) .. "\nRadius: " .. tostring(_G.MyConfig.farmRadius)
+info.Font = Enum.Font.Gotham
+info.TextSize = 11
+info.TextColor3 = Color3.fromRGB(160, 170, 185)
+info.TextXAlignment = Enum.TextXAlignment.Left
+info.Parent = cfg
 
 setTab("Movement")
-print("UI loaded")
+print("UI loaded v1.1")
