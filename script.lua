@@ -1,5 +1,6 @@
 local base = "https://raw.githubusercontent.com/matvejbadak79-create/matvei/refs/heads/main/"
 local sg = game:GetService("StarterGui")
+
 local function notify(t, d)
     sg:SetCore("SendNotification", {Title = t, Text = d, Duration = 6})
 end
