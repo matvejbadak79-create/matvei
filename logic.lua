@@ -3,15 +3,29 @@ local RS = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local M = {}
-
--- Хелпер: найти Events
-local function getEvents()
-    return RS:FindFirstChild("Events")
+local sg = game:GetService("StarterGui")
+local function notify(t, d)
+    sg:SetCore("SendNotification", {Title = t, Text = d, Duration = 6})
 end
 
--- 1. Convert
+-- Список полей (названия для меню)
+M.fields = {
+    "Sunflower", "Dandelion", "Mushroom", "Blue Flower", "Clover",
+    "Strawberry", "Spider", "Bamboo", "Pineapple", "Stump",
+    "Cactus", "Pumpkin", "Pine Tree Forest", "Rose", "Ant",
+    "Hub", "Mountain Top", "Coconut", "Pepper"
+}
+
+-- Координаты полей (приблизительные, нужно уточнить в игре)
+M.fieldPos = {
+    ["Sunflower"] = Vector3.new(0, 0, 0),
+    ["Dandelion"] = Vector3.new(0, 0, 0),
+    ["Pine Tree Forest"] = Vector3.new(0, 0, 0),
+    -- остальные поля нужно заполнить вручную
+}
+
 function M.convert()
-    local E = getEvents()
+    local E = RS:FindFirstChild("Events")
     if E and E:FindFirstChild("ToyEvent") then
         E.ToyEvent:FireServer("Instant Converter")
         print("Convert fired")
@@ -21,20 +35,14 @@ function M.convert()
     return false
 end
 
--- 2. Speed Boost
 local origSpeed = 16
 function M.speed(on)
     local h = plr.Character and plr.Character:FindFirstChild("Humanoid")
     if not h then return end
-    if on then
-        origSpeed = h.WalkSpeed
-        h.WalkSpeed = _G.MyConfig.speed
-    else
-        h.WalkSpeed = origSpeed
-    end
+    if on then origSpeed = h.WalkSpeed; h.WalkSpeed = _G.MyConfig.speed
+    else h.WalkSpeed = origSpeed end
 end
 
--- 3. Teleport
 function M.tp(x, y, z)
     local c = plr.Character
     if c and c:FindFirstChild("HumanoidRootPart") then
@@ -42,83 +50,69 @@ function M.tp(x, y, z)
     end
 end
 
--- 4. Auto Collect (ищет токены и идёт к ним)
-local collectConn = nil
-function M.autoCollect(on)
-    if collectConn then collectConn:Disconnect(); collectConn = nil end
+-- Авто-спринклер (подтверждённое событие)
+local sprinklerConn = nil
+function M.autoSprinkler(on)
+    if sprinklerConn then sprinklerConn:Disconnect(); sprinklerConn = nil end
     if not on then return end
-
-    collectConn = RunService.Heartbeat:Connect(function()
-        local c = plr.Character
-        local hrp = c and c:FindFirstChild("HumanoidRootPart")
-        local h = c and c:FindFirstChild("Humanoid")
-        if not hrp or not h then return end
-
-        local best, bestDist = nil, _G.MyConfig.farmRadius
-        for _, obj in ipairs(workspace:GetDescendants()) do
-            if obj:IsA("BasePart") and obj.Name:lower():find("token") then
-                local d = (obj.Position - hrp.Position).Magnitude
-                if d < bestDist then
-                    best = obj
-                    bestDist = d
-                end
-            end
-        end
-        if best then
-            h:MoveTo(best.Position)
+    sprinklerConn = RunService.Heartbeat:Connect(function()
+        local E = RS:FindFirstChild("Events")
+        if E and E:FindFirstChild("PlayerActivesCommand") then
+            E.PlayerActivesCommand:FireServer({Name = "Sprinkler Builder"})
         end
     end)
 end
 
--- 5. Auto Quest (если найдём событие)
-function M.autoQuest(on)
-    local E = getEvents()
-    if not E then return print("No Events") end
-    local ev = E:FindFirstChild("CompleteQuestFromPool")
-    if not ev then return print("Quest event not found") end
+-- Авто-копка (заглушка: событие не подтверждено)
+function M.autoDig(on)
     if on then
-        ev:FireServer()
-        print("Quest fired")
+        notify("Auto Dig", "Event not confirmed. Need to find RemoteEvent in game.")
+        print("Auto Dig: event not confirmed")
     end
 end
 
--- 6. Auto Boss (поиск босса по имени и атака)
-local bossConn = nil
-local bosses = {"Windy Bee", "Vicious Bee", "Coconut Crab", "Mondo Chick", "King Beetle"}
-function M.autoBoss(on)
-    if bossConn then bossConn:Disconnect(); bossConn = nil end
+-- Маршрут: пушка -> парашют -> Pine Tree Forest
+local pineConn = nil
+function M.pineRoute(on)
+    if pineConn then pineConn:Disconnect(); pineConn = nil end
     if not on then return end
 
-    bossConn = RunService.Heartbeat:Connect(function()
-        local c = plr.Character
-        local hrp = c and c:FindFirstChild("HumanoidRootPart")
-        local h = c and c:FindFirstChild("Humanoid")
-        if not hrp or not h then return end
+    -- 1. Телепорт к пушке (координаты нужно уточнить)
+    notify("Pine Route", "Teleporting to cannon...")
+    M.tp(0, 0, 0) -- заменить на реальные координаты пушки
 
-        for _, obj in ipairs(workspace:GetDescendants()) do
-            if obj:IsA("Model") then
-                for _, n in ipairs(bosses) do
-                    if obj.Name:lower():find(n:lower()) then
-                        h:MoveTo(obj:GetPivot().Position)
-                        return
-                    end
-                end
+    task.wait(1)
+
+    -- 2. Выстрел из пушки (событие не подтверждено)
+    local E = RS:FindFirstChild("Events")
+    local fired = false
+    if E then
+        for _, v in ipairs(E:GetChildren()) do
+            if v.Name:lower():find("cannon") then
+                v:FireServer()
+                fired = true
+                break
             end
         end
-    end)
-end
-
--- 7. Auto Planters (попытка найти плантеры и нажать)
-function M.autoPlanters(on)
-    local E = getEvents()
-    if not E then return print("No Events") end
-    local ev = E:FindFirstChild("PlayerActivesCommand")
-    if not ev then return print("Planters event not found") end
-    if on then
-        ev:FireServer({Name = "Planters"})
-        print("Planters fired")
     end
+    if not fired then
+        notify("Pine Route", "Cannon event not found. Jump manually.")
+    end
+
+    -- 3. Парашют (двойной прыжок)
+    task.wait(0.5)
+    local h = plr.Character and plr.Character:FindFirstChild("Humanoid")
+    if h then
+        h:ChangeState(Enum.HumanoidStateType.Jumping)
+        task.wait(0.1)
+        h:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+
+    -- 4. Через 3 секунды — телепорт на Pine Tree Forest (координаты уточнить)
+    task.wait(3)
+    M.tp(0, 0, 0) -- заменить на реальные координаты Pine Tree Forest
+    notify("Pine Route", "Arrived at Pine Tree Forest (coords need update)")
 end
 
 _G.MyLogic = M
-print("Logic loaded")
+print("Logic loaded v2")
