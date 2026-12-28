@@ -1,8 +1,14 @@
+
 local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Удаляем старое окно
+local old = playerGui:FindFirstChild("MyMenu")
+if old then old:Destroy() end
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "MyMenu"
-gui.Parent = player:WaitForChild("PlayerGui")
+gui.Parent = playerGui
 
 local frame = Instance.new("Frame")
 frame.Size = UDim2.new(0, 250, 0, 150)
