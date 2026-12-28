@@ -1,12 +1,11 @@
 _G.MyConfig = {
     speed = 60,
     farmRadius = 30,
-    tokenBlacklist = {},
+    tpX = 0, tpY = 50, tpZ = 0,
     autoConvertThreshold = 0.8,
-    autoFarm = false,
-    autoCollect = false,
-    autoBoss = false,
-    autoQuest = false,
-    autoPlanters = false,
+    selectedField = "Sunflower",
+    autoSprinkler = false,
+    autoDig = false,
+    pineRoute = false,
 }
-print("Config loaded")
+print("Config loaded v2")
